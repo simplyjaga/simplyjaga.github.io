@@ -200,6 +200,27 @@ main { min-height: 70vh; }
 }
 .prose pre code { padding: 0; background: none; }
 .prose img { max-width: 100%; height: auto; }
+.prose table {
+  width: 100%;
+  margin: 1.5em 0 1.75em;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.prose th,
+.prose td {
+  padding: 9px 14px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.prose thead th {
+  border-bottom: 1px solid #d8d5cf;
+  font-weight: 700;
+}
+.prose tr td:last-child,
+.prose tr th:last-child { padding-right: 0; }
 
 @media (max-width: 900px) {
   .site-shell { width: min(var(--width), calc(100% - 40px)); }
