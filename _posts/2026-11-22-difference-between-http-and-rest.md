@@ -38,6 +38,8 @@ toc:
         url: "#what-else-runs-over-https"
       - title: "What is the HTTPS equivalent for Redis's RESP?"
         url: "#what-is-the-https-equivalent-for-rediss-resp"
+      - title: "How do raw bytes become objects in memory?"
+        url: "#how-do-raw-bytes-become-objects-in-memory"
       - title: "What does the connection URL tell the client?"
         url: "#what-does-the-connection-url-tell-the-client"
 ---
@@ -140,6 +142,18 @@ Secure Redis     =  RESP  + TLS + TCP
 ~~~
 
 When TLS is enabled on a Redis server, the client opens a TCP connection and performs a TLS handshake first—verifying certificates and setting up encryption. Once the encrypted tunnel exists, client and server speak plain RESP inside it. No HTTP is involved anywhere. You would not normally run RESP *inside* HTTPS—the HTTP headers would mean nothing to Redis—unless you deliberately put an HTTP proxy in front of it.
+
+### How do raw bytes become objects in memory? {#how-do-raw-bytes-become-objects-in-memory}
+
+The \`*3\r\n$3\r\nSET...\` example hints at what a protocol really is: an agreement about what the bytes look like. Whatever the format, the receiving program always performs the same three steps—read bytes off the socket, parse them according to the format's rules, and build an in-memory object the code can work with. RESP, HTTP/1.1, and even a pure serialization format like MessagePack all share this shape:
+
+| | Redis (RESP) | MessagePack | HTTP/1.1 |
+|---|---|---|---|
+| **1. On the wire** | Raw bytes representing ASCII text (\`*2\r\n$3\r\nGET...\`) | Raw binary bytes (\`\x92\xa3GET...\`) | Raw bytes representing ASCII text (\`GET / HTTP/1.1\r\n...\`) |
+| **2. The parser** | RESP's parser reads the byte stream from the socket | A MessagePack deserializer reads the byte stream | The web server's HTTP parser reads the byte stream from the socket—after TLS decryption, if HTTPS |
+| **3. In-memory object** | An array of strings (\`["GET", "mykey"]\`) | Native language types—arrays, maps, integers, strings | A request object—a struct or class with a header map and a body buffer |
+
+Two things follow from this table. First, it shows exactly why TLS can wrap any of these protocols: decryption happens *before* row 2, and the parser cannot tell whether the bytes it reads arrived encrypted or not. Second, the difference between text and binary formats is only row 1—what the bytes look like on the wire. RESP and HTTP/1.1 bet on human-readable ASCII; MessagePack bets on compactness. Rows 2 and 3 look the same either way.
 
 ### What does the connection URL tell the client? {#what-does-the-connection-url-tell-the-client}
 
