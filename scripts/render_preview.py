@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import sys
+import time
 
 import markdown
 import yaml
@@ -69,6 +70,7 @@ def read_post(path):
 
 
 def render_default(title, description, content, math=False):
+    css_v = int(time.time())
     page_title = f"{esc(title)} · {esc(SITE_TITLE)}" if title else esc(SITE_TITLE)
     mathjax = ""
     if math:
@@ -83,7 +85,7 @@ def render_default(title, description, content, math=False):
     <meta name="description" content="{esc(description or SITE_DESC)}">
     <title>{page_title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="/assets/style.css">{mathjax}
+    <link rel="stylesheet" href="/assets/style.css?v={css_v}">{mathjax}
   </head>
   <body>
     <div class="site-shell">
