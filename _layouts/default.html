@@ -16,11 +16,31 @@
     <div class="site-shell">
       <header class="site-header">
         <a class="site-name" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+        <span class="site-typed" aria-hidden="true"><span id="site-typed-text"></span><span class="caret">|</span></span>
+        <p class="site-tagline">{{ site.description }}</p>
       </header>
 
       <main>
         {{ content }}
       </main>
     </div>
+    <script>
+      (() => {
+        const t = document.getElementById("site-typed-text");
+        if (!t) return;
+        const words = ["why?", "how?", "what if?", "when?", "where?"];
+        let wi = 0, ci = 0, del = false;
+        const tick = () => {
+          const word = words[wi];
+          ci += del ? -1 : 1;
+          t.textContent = word.slice(0, ci);
+          let wait = del ? 55 : 120;
+          if (!del && ci === word.length) { del = true; wait = 1400; }
+          if (del && ci === 0) { del = false; wi = (wi + 1) % words.length; wait = 350; }
+          setTimeout(tick, wait);
+        };
+        tick();
+      })();
+    </script>
   </body>
 </html>

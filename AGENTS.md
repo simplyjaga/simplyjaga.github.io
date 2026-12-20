@@ -1,4 +1,4 @@
-# Curious Why — simplyjaga.github.io
+# Questions I Pondered — simplyjaga.github.io
 
 Personal blog hosted on GitHub Pages. Notes on things the author is learning,
 building, and trying to understand. Live at https://simplyjaga.github.io
@@ -13,7 +13,7 @@ building, and trying to understand. Live at https://simplyjaga.github.io
 ## Structure
 
 ```
-_config.yml       Site config: title "Curious Why", permalink /blog/:year/:month/:day/:title/
+_config.yml       Site config: title "Questions I Pondered", permalink /blog/:year/:month/:day/:title/
 index.md          Homepage — chronological list of all posts (Liquid loop over site.posts)
 favicon.svg       Question-mark favicon
 assets/style.css  The only stylesheet

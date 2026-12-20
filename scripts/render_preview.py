@@ -69,6 +69,26 @@ def read_post(path):
     return fm
 
 
+TYPED_SCRIPT = """<script>
+  (() => {
+    const t = document.getElementById("site-typed-text");
+    if (!t) return;
+    const words = ["why?", "how?", "what if?", "when?", "where?"];
+    let wi = 0, ci = 0, del = false;
+    const tick = () => {
+      const word = words[wi];
+      ci += del ? -1 : 1;
+      t.textContent = word.slice(0, ci);
+      let wait = del ? 55 : 120;
+      if (!del && ci === word.length) { del = true; wait = 1400; }
+      if (del && ci === 0) { del = false; wi = (wi + 1) % words.length; wait = 350; }
+      setTimeout(tick, wait);
+    };
+    tick();
+  })();
+</script>"""
+
+
 def render_default(title, description, content, math=False):
     css_v = int(time.time())
     page_title = f"{esc(title)} · {esc(SITE_TITLE)}" if title else esc(SITE_TITLE)
@@ -91,11 +111,14 @@ def render_default(title, description, content, math=False):
     <div class="site-shell">
       <header class="site-header">
         <a class="site-name" href="/">{esc(SITE_TITLE)}</a>
+        <span class="site-typed" aria-hidden="true"><span id="site-typed-text"></span><span class="caret">|</span></span>
+        <p class="site-tagline">{esc(SITE_DESC)}</p>
       </header>
       <main>
         {content}
       </main>
     </div>
+    {TYPED_SCRIPT}
   </body>
 </html>"""
 
@@ -193,7 +216,6 @@ def render_index(posts):
           {desc}
         </article>"""
     body = f"""<section class="home">
-  <p class="intro">Explanations, learning notes, and ideas from things I'm exploring.</p>
   <div class="post-list">{items}</div>
 </section>"""
     return render_default(SITE_TITLE, SITE_DESC, body)

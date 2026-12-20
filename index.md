@@ -1,10 +1,8 @@
 ---
 layout: default
-title: Curious Why
+title: Questions I Pondered
 ---
 <section class="home">
-  <p class="intro">Explanations, learning notes, and ideas from things I'm exploring.</p>
-
   {% assign posts = site.posts %}
   {% if posts.size > 0 %}
     <div class="post-list">
