@@ -27,11 +27,40 @@ def fmt_date(d):
     return d.strftime("%b %-d, %Y")
 
 
+MATH_BLOCK_RE = re.compile(r"\$\$(.*?)\$\$", re.S)
+
+
+def render_math(body):
+    """Emulate kramdown's mathjax math engine: protect $$...$$ spans before
+    markdown runs, then restore them as \\(...\\) and \\[...\\] after."""
+    store = []
+
+    def stash(m):
+        store.append(html.escape(m.group(1).strip(), quote=False))
+        return f"zzmath{len(store) - 1}zz"
+
+    body = MATH_BLOCK_RE.sub(stash, body)
+    out = markdown.markdown(body, extensions=MD_EXTS)
+
+    def tex(m):
+        return store[int(m.group(1))]
+
+    # A token that is the sole content of a paragraph (or of a list item with
+    # no <p>, possible when $$ is indented under a bullet) is display math.
+    out = re.sub(r"<p>\s*zzmath(\d+)zz\s*</p>",
+                 lambda m: "\\[" + tex(m) + "\\]", out)
+    out = re.sub(r"<li>\s*zzmath(\d+)zz\s*(?=<ul|<ol|</li)",
+                 lambda m: "<li>\\[" + tex(m) + "\\]", out)
+    out = re.sub(r"zzmath(\d+)zz",
+                 lambda m: "\\(" + tex(m) + "\\)", out)
+    return out
+
+
 def read_post(path):
     text = open(path).read()
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
     fm = yaml.safe_load(m.group(1))
-    fm["content_html"] = markdown.markdown(m.group(2), extensions=MD_EXTS)
+    fm["content_html"] = render_math(m.group(2))
     slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", os.path.basename(path))[:-3]
     fm["slug"] = slug
     d = fm["date"]
@@ -39,8 +68,13 @@ def read_post(path):
     return fm
 
 
-def render_default(title, description, content):
+def render_default(title, description, content, math=False):
     page_title = f"{esc(title)} · {esc(SITE_TITLE)}" if title else esc(SITE_TITLE)
+    mathjax = ""
+    if math:
+        mathjax = """
+    <script>window.MathJax = { tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']] }, options: { enableMenu: false } };</script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>"""
     return f"""<!doctype html>
 <html lang="en">
   <head>
@@ -49,7 +83,7 @@ def render_default(title, description, content):
     <meta name="description" content="{esc(description or SITE_DESC)}">
     <title>{page_title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/assets/style.css">{mathjax}
   </head>
   <body>
     <div class="site-shell">
@@ -136,7 +170,8 @@ def render_post(page):
     }});
   }})();
 </script>"""
-    return render_default(page["title"], page.get("description"), content)
+    return render_default(page["title"], page.get("description"), content,
+                          math=page.get("math"))
 
 
 def render_index(posts):
@@ -180,9 +215,8 @@ def main():
         write(os.path.join(OUT, p["url"].lstrip("/"), "index.html"), render_post(p))
     write(os.path.join(OUT, "index.html"), render_index(posts))
 
-    os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
-    shutil.copy(os.path.join(SITE, "assets", "style.css"),
-                os.path.join(OUT, "assets", "style.css"))
+    shutil.copytree(os.path.join(SITE, "assets"),
+                    os.path.join(OUT, "assets"))
     shutil.copy(os.path.join(SITE, "favicon.svg"),
                 os.path.join(OUT, "favicon.svg"))
     print(f"Built {len(posts)} post(s) -> {OUT}")

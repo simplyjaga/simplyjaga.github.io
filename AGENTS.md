@@ -51,6 +51,11 @@ toc:                            # optional but conventional — see below
 - **Writing style convention**: posts are "question-led" — section headings are
   phrased as questions the reader would ask ("Why does one idle client stop
   this server?"). Match this style.
+- **Math**: add `math: true` to front matter to load MathJax v3 (gated in
+  `default.html`). Write math kramdown-style with `$$...$$` only (single `$`
+  is NOT math in kramdown): `$$...$$` inside a sentence renders inline, and
+  `$$...$$` as its own paragraph renders as a display block. The preview
+  script emulates this.
 - **Ending convention**: every post ends with a horizontal rule (`---`)
   followed by short closing notes with no heading: a recap or "The
   takeaway: ..." paragraph that ties the post back to its opening question.
@@ -62,8 +67,12 @@ toc:                            # optional but conventional — see below
   pages. The homepage IS the post list.
 - Don't add plugins or a Gemfile unless asked — the site must stay
   GitHub Pages-compatible.
-- Inline `<script>` in `post.html` handles the mobile TOC toggle; there is no
-  other JavaScript.
+- Inline `<script>` in `post.html` handles the mobile TOC toggle. The only
+  other JavaScript is opt-in per-post interactive widgets: vanilla JS +
+  `<canvas>` in `assets/js/<name>.js` (no libraries/CDNs), mounted by a
+  `<div id="<name>" class="viz"></div>` + `<script src="/assets/js/<name>.js" defer>`
+  in the post, styled under `.viz` in `assets/style.css`. Example:
+  `loss-canyon.js` in the normalization post.
 
 ## Local preview
 
